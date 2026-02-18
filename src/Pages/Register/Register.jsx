@@ -9,9 +9,20 @@ const Register = () => {
     const handleRegister = (event)=>{
         
         event.preventDefault();
-        const email = event.target.email.value
+        const email = event.target.email.value;
         const password = event.target.password.value;
        console.log("clicked:",email,password);
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/;
+    if(!regex.test(password)){
+      
+      setError("“Password must be at least 8 characters and include lowercase, uppercase, and number.”");
+      return;
+
+
+
+    }
+
+
 
     //    reset status : success or error 
 
