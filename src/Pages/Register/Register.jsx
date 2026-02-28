@@ -1,17 +1,26 @@
 import React, { useState } from 'react';
 import { auth } from '../../Firebase/firebase.config';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { Link } from 'react-router';
 
 
 const Register = () => {
     const [error,setError] = useState(null)
     const [success , setSuccess ] = useState(false)
+    const [showPassword, setShowPassword] = useState(false)
+    const handleShowPassword = ( event)=>{
+      event.preventDefault();
+      setShowPassword(!showPassword)
+ 
+    }
     const handleRegister = (event)=>{
         
         event.preventDefault();
         const email = event.target.email.value;
         const password = event.target.password.value;
-       console.log("clicked:",email,password);
+        const terms = event.target.terms.checked;
+       console.log("clicked:",email,password,terms);
     const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/;
     if(!regex.test(password)){
       
@@ -28,6 +37,11 @@ const Register = () => {
 
     setError('');
     setSuccess(false)
+
+    if(!terms){
+      setError("You must accept the terms and conditions");
+      return;
+    }
     
 
 
@@ -37,6 +51,10 @@ const Register = () => {
             console.log(result.user)
             setSuccess(true)
             event.target.reset();
+            sendEmailVerification(result.user)
+            .then( () =>{
+            alert("Please verify your email address. A verification email has been sent to your inbox.")
+            })
         })
         .catch(error=>{
  console.log(error.message)
@@ -60,8 +78,25 @@ const Register = () => {
           <label className="label">Email</label>
           <input  type="email" name='email' className="input" placeholder="Email" />
           <label className="label">Password</label>
-          <input   type="password" className="input" name ='password' placeholder="Password" />
+        <div className='relative' >
+            <input   type={showPassword?'password':'text'} className="input" name ='password' placeholder="Password" />
+           <button onClick={handleShowPassword} className=" btn btn-xs absolute right-2 top-2">{showPassword ?<FaEyeSlash />:  <FaEye />}</button>
+        </div>
+        <div>
+         <label >
+           <input 
+           type="checkbox" 
+           name='terms'
+           
+           defaultChecked className="checkbox checkbox-error" />
+           Accept terms and conditions
+         </label>
+        </div>
           <div><a className="link link-hover">Forgot password?</a></div>
+          <p>Already have an account? <Link to='/login' className='
+          text-pink-700' >Please Login</Link></p>
+
+
           <button  className="btn btn-neutral mt-4">Register</button>
         </fieldset>
         {
