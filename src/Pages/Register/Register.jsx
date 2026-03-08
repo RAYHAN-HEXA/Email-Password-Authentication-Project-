@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { auth } from '../../Firebase/firebase.config';
-import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { Link } from 'react-router';
 
@@ -20,7 +20,9 @@ const Register = () => {
         const email = event.target.email.value;
         const password = event.target.password.value;
         const terms = event.target.terms.checked;
-       console.log("clicked:",email,password,terms);
+        const name = event.target.name.value;
+        const photo = event.target.photo.value;
+       console.log("clicked:",email,password,terms,name,photo);
     const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/;
     if(!regex.test(password)){
       
@@ -51,6 +53,24 @@ const Register = () => {
             console.log(result.user)
             setSuccess(true)
             event.target.reset();
+            // Update User Profile  //
+  const profile = { 
+    displayName : name,
+    photoURL : photo
+
+
+
+  }
+  updateProfile(result.user,profile)
+  .then(()=>{
+
+  })
+  .then(error =>{
+    console.log(error.message)
+
+  })
+
+            // Email verification//
             sendEmailVerification(result.user)
             .then( () =>{
             alert("Please verify your email address. A verification email has been sent to your inbox.")
@@ -75,6 +95,10 @@ const Register = () => {
       <div className="card-body">
       <form onSubmit={handleRegister} >
           <fieldset className="fieldset">
+          <label className="label">Name</label>
+          <input  type="text" name='name' className="input" placeholder="Name" />
+          <label className="label">Photo</label>
+          <input  type="text" name='photo' className="input" placeholder="Photo" />
           <label className="label">Email</label>
           <input  type="email" name='email' className="input" placeholder="Email" />
           <label className="label">Password</label>
